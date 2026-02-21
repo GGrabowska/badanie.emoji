@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Badanie: Emocje i pamięć</title>
+
+  <!-- jsPsych i pluginy -->
+  <script src="https://unpkg.com/jspsych@7.3.0"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-html-button-response"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-html-keyboard-response"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-survey-html-form"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-survey-likert"></script>
+
+  <link href="https://unpkg.com/jspsych@7.3.0/css/jspsych.css" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.4;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      overflow-y: scroll;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      font-size: 20px;
+      line-height: 1.4;
+    }
+
+    .jspsych-content-wrapper {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Domyślnie – tekst do LEWEJ (formularze, instrukcje) */
+    .jspsych-content {
+      max-width: 800px;
+      width: 100%;
+      padding: 40px 20px;
+      text-align: left;
+      margin: 0 auto;
+      box-sizing: border-box;
+      flex-grow: 1;
+    }
+
+    /* Ekrany z przyciskami (instrukcje, podsumowanie) – centrum */
+    .jspsych-html-button-response-stimulus,
+    .jspsych-html-keyboard-response-stimulus {
+      width: 100%;
+      text-align: center;
+    }
+
+    /* Metryczka – pytania/odpowiedzi do LEWEJ */
+    .jspsych-survey-html-form label {
+      display: block !important;
+      margin-bottom: 18px !important;
+    }
+    .jspsych-survey-html-form input[type="number"],
+    .jspsych-survey-html-form input[type="text"] {
+      width: 250px;
+      padding: 6px 10px;
+      font-size: 18px;
+      margin-top: 4px;
+    }
+    .jspsych-survey-html-form input[type="radio"] {
+      display: inline-block !important;
+      margin: 6px 6px 6px 0 !important;
+      transform: scale(1.2);
+    }
+
+    /* Przyciski */
+    .jspsych-btn {
+      font-size: 20px !important;
+      padding: 10px 22px !important;
+      margin-top: 30px !important;
+      display: block !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+
+    /* SKALE LIKERT – pytanie wyśrodkowane, skala na środku, bez szarej belki */
+    .jspsych-survey-likert-question {
+      margin-bottom: 24px !important;
+      text-align: left !important;
+    }
+
+    .jspsych-survey-likert-statement {
+      margin-bottom: 8px;
+      font-weight: 500;
+      text-align: center;      /* tekst pytania na środku */
+    }
+
+    .jspsych-survey-likert-opts {
+      display: flex;
+      justify-content: space-between;
+      max-width: 480px;
+      margin: 4px auto 24px auto;  /* auto – skala na środku */
+      padding: 0;
+      list-style: none;
+      background: transparent !important;
+      border: none;
+      height: auto;
+      box-sizing: border-box;
+    }
+
+    .jspsych-survey-likert-opts li {
+      flex: 1;
+      text-align: center;
+      position: relative;
+    }
+
+    .jspsych-survey-likert-opts input[type="radio"] {
+      position: static;
+      transform: scale(1.1);
+      margin-bottom: 4px;
+    }
+
+    .jspsych-survey-likert-opts label {
+      position: static;
+      transform: none;
+      font-size: 14px;
+      display: block;
+    }
+
+    /* Drag & drop – emoji */
+    #jspsych-target {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 20px;
+      box-sizing: border-box;
+    }
+
+    .emoji-btn {
+      font-size: 48px;
+      cursor: grab;
+      text-align: center;
+      user-select: none;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .emoji-btn:active {
+      cursor: grabbing;
+    }
+
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 20px;
+      justify-items: center;
+      max-width: 700px;
+      width: 100%;
+      margin: 30px auto 0 auto;
+      box-sizing: border-box;
+    }
+
+    #slots {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin: 30px auto 0 auto;
+      max-width: 700px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .drop-slot {
+      width: 64px;
+      height: 64px;
+      font-size: 48px;
+      border: 2px dashed #999;
+      border-radius: 8px;
+      text-align: center;
+      line-height: 64px;
+      background-color: #f9f9f9;
+    }
+
+    .slot-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .slot-number {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    #result {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    #finish {
+      display: block;
+      margin: 0 auto;
+      margin-top: 20px;
+      padding: 10px 24px;
+      font-size: 18px;
+    }
+
+    body {
+      overflow-x: hidden !important;
+    }
+
+    html.lock-scroll,
+    body.lock-scroll {
+      overflow: hidden !important;
+      height: 100vh !important;
+      position: fixed !important;
+      width: 100%;
+    }
+
+    .hide {
+      display: none !important;
+    }
+  </style>
+
+</head>
+<body>
+  <div id="jspsych-target"></div>
+
+<script>
+// UID uczestnika
+const participantUID = (window.crypto && crypto.randomUUID)
+  ? crypto.randomUUID()
+  : 'UID_' + Math.random().toString(36).substring(2, 10);
+
+// Czas rozpoczęcia
+const participantStartTime = new Date().toISOString();
+
+// IP
+let participantIP = null;
+fetch('https://api.ipify.org?format=json')
+  .then(r => r.json())
+  .then(d => participantIP = d.ip)
+  .catch(() => { /* zostawiamy null */ });
+
+// User agent
+const participantUserAgent = navigator.userAgent || "";
+
+// GLOBALNY ZBIÓR WYNIKÓW DO PODSUMOWANIA
+const summaryScores = {
+  probny:      { poprawne: 0, czas_s: 0 },
+  pozytywne:   { poprawne: 0, czas_s: 0 },
+  neutralne:   { poprawne: 0, czas_s: 0 },
+  negatywne:   { poprawne: 0, czas_s: 0 }
+};
+
+// Inicjalizacja jsPsych z wysyłką do Apps Script
+const jsPsych = initJsPsych({
+  display_element: 'jspsych-target',
+  on_finish: () => {
+    const participantEndTime = new Date().toISOString();
+
+    const payload = {
+      uid: participantUID,
+      ip: participantIP,
+      userAgent: participantUserAgent,
+      startTime: participantStartTime,
+      endTime: participantEndTime,
+      trials: jsPsych.data.get().values(),
+      scores: summaryScores
+    };
+
+    fetch("https://script.google.com/macros/s/AKfycbxbfgaJvVHcOcqv_UIjrw1NB50fkiZ5F37vNOEvNPiuibvmdlgpS3pcy7Lo1NFYFMrSEw/exec", {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).catch(err => {
+      console.error("Błąd wysyłki danych:", err);
+    });
+  }
+});
+
+const timeline = [];
+
+const clear_screen = {
+  type: jsPsychHtmlKeyboardResponse,
+  stimulus: '',
+  choices: "NO_KEYS",
+  trial_duration: 200,
+  on_start: () => {
+    window.scrollTo(0, 0);
+  }
+};
+
+/* Zaproszenie */
+timeline.push({
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `
+    <p style="font-size:24px; text-align:center;">Cześć! 😊</p>
+    <p style="text-align:center;">Zapraszam Cię do udziału w krótkim badaniu dotyczącym tego,
+    jak bodźce emocjonalne w postaci emoji wpływają na pamięć krótkotrwałą.
+    Udział w badaniu zajmuje ok. <strong>15–20 min</strong> i jest całkowicie anonimowy.</p>
+    <p style="text-align:center;">Twoje odpowiedzi są dla mnie bardzo ważne przy pisaniu pracy licencjackiej 💛</p>
+  `,
+  choices: ["Rozpocznij"],
+  data: { phase: "zaproszenie" },
+  on_start: () => document.body.classList.add("lock-scroll"),
+  on_finish: () => document.body.classList.remove("lock-scroll")
+});
+
+/* Zgoda */
+timeline.push({
+  type: jsPsychSurveyHtmlForm,
+  preamble: `<h2 style="text-align:center;">Zgoda na udział w badaniu</h2>`,
+  html: `
+    <p>Szanowna Pani / Szanowny Panie,</p>
+
+    <p>Nazywam się Gabriela Grabowska, jestem studentką kierunku "psychologia i informatyka"
+    na Wydziale Projektowania Uniwersytetu SWPS w Warszawie. W ramach mojej pracy licencjackiej
+    pt. <strong>„Wpływ bodźców emocjonalnych w postaci emoji na pamięć krótkotrwałą”</strong>, realizuję badanie naukowe pod opieką
+    dr Joanny Gutral-Sutherland.</p>
+
+    <p>Celem badania jest sprawdzenie, w jaki sposób emocjonalny charakter bodźców wizualnych
+    wpływa na funkcjonowanie pamięci krótkotrwałej. Badanie polega na wykonaniu serii zadań
+    poznawczych: oceny emocji, rozpoznania bodźców oraz odtworzenia ich kolejności.</p>
+
+    <p>Udział w badaniu zajmie około <strong>20 minut</strong>.</p>
+
+    <p>Dane zebrane w trakcie badania są poufne, anonimowe i zostaną wykorzystane wyłącznie
+    do celów naukowych. Uzyskane wyniki będą miały charakter zbiorczy, uniemożliwiający
+    identyfikację poszczególnych uczestników.</p>
+
+    <p>Udział w badaniu jest całkowicie dobrowolny. Ma Pan/Pani prawo do wycofania się z badania
+    na każdym jego etapie bez podania przyczyny.</p>
+
+    <p>W razie pytań proszę o kontakt: <strong>ggrabowska@st.swps.edu.pl</strong></p>
+
+    <p style="font-size:18px; margin-top:16px; text-align:center;">
+      <label>
+        <input type="checkbox" name="zgoda" required>
+        ✔ Wyrażam zgodę na udział w badaniu
+      </label>
+    </p>
+  `,
+  button_label: "Przechodzę dalej",
+  data: { phase: "zgoda" },
+  on_start: () => window.scrollTo(0, 0)
+});
+
+/* Metryczka */
+timeline.push({
+  type: jsPsychSurveyHtmlForm,
+  preamble: `<h2 style="text-align:center;">Metryczka</h2>`,
+  html: `
+    <label>Wiek (wpisz liczbę):<br>
+      <input type="number" name="wiek" min="10" max="100" required>
+    </label>
+    <br><br>
+
+    <label>Płeć (zaznacz jedną odpowiedź):<br>
+      <input type="radio" name="plec" value="Kobieta" required> Kobieta<br>
+      <input type="radio" name="plec" value="Mężczyzna"> Mężczyzna<br>
+      <input type="radio" name="plec" value="Inna"> Inna<br>
+      <input type="radio" name="plec" value="Wolę nie podawać"> Wolę nie podawać
+    </label>
+    <br><br>
+
+    <label>Wykształcenie (zaznacz najwyższy ukończony poziom):<br>
+      <input type="radio" name="wykszt" value="Podstawowe" required> Podstawowe<br>
+      <input type="radio" name="wykszt" value="Średnie"> Średnie<br>
+      <input type="radio" name="wykszt" value="Wyższe licencjat/inżynier"> Wyższe (licencjat/inżynier)<br>
+      <input type="radio" name="wykszt" value="Wyższe magister/wyżej"> Wyższe (magister lub wyższe)
+    </label>
+    <br><br>
+
+    <label>
+      Czy bierzesz udział w terapii psychologicznej lub psychiatrycznej?<br>
+      <input type="radio" name="terapia" value="Tak" required> Tak<br>
+      <input type="radio" name="terapia" value="Nie"> Nie<br>
+      <input type="radio" name="terapia" value="Wolę nie podawać"> Wolę nie podawać
+    </label>
+  `,
+  button_label: "Dalej",
+  data: { phase: "metryczka" },
+  on_start: () => window.scrollTo(0, 0),
+  post_trial_gap: 500
+});
+
+timeline.push(clear_screen);
+
+/* Instrukcja ogólna */
+const INSTRUKCJA = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `
+    <div style="max-width: 700px; margin: 0 auto; text-align: left;">
+      <h2 style="text-align: center;">Instrukcja badania</h2>
+      <p><strong>Etapy:</strong></p>
+      <ol style="padding-left: 20px;">
+        <li><strong>Kwestionariusz PANAS</strong> – ocena emocji</li>
+        <li><strong>Kwestionariusz FAS</strong> – ocena zmęczenia</li>
+        <li><strong>Zadanie próbne</strong> – test zapamiętywania emoji</li>
+        <li><strong>Właściwe badanie</strong> – 3 rundy (pozytywne, neutralne, negatywne)</li>
+      </ol>
+      <p><strong>W każdej rundzie:</strong></p>
+      <ul style="padding-left: 20px; list-style-type: disc;">
+        <li>Zobaczysz 5 emoji – każda przez 1 sekundę, z 1-sekundową przerwą</li>
+        <li>Potem pojawi się siatka 10 emoji – wybierasz te które były prezentowane i układasz je w kolejności</li>
+      </ul>
+      <p><strong>Nie musisz się spieszyć</strong> – liczy się zarówno poprawność, jak i czas.</p>
+    </div>
+  `,
+  choices: ["Rozumiem i zaczynam"],
+  post_trial_gap: 500,
+  data: { phase: "instrukcja" },
+  on_start: () => document.body.classList.add("lock-scroll"),
+  on_finish: () => document.body.classList.remove("lock-scroll")
+};
+
+timeline.push(INSTRUKCJA);
+timeline.push(clear_screen);
+
+/* PANAS */
+timeline.push({
+  type: jsPsychSurveyLikert,
+  preamble: `<h2 style="text-align:center;">Kwestionariusz PANAS</h2>
+    <p style="text-align:center;">Oceń, w jakim stopniu odczuwasz poniższe emocje w tej chwili.</p>`,
+  questions: [
+    { prompt: "Uważny/a",        labels: ["1", "2", "3", "4", "5"], required: true },
+    { prompt: "Entuzjastyczny/a",labels: ["1", "2", "3", "4", "5"], required: true },
+    { prompt: "Przestraszony/a", labels: ["1", "2", "3", "4", "5"], required: true },
+    { prompt: "Zawstydzony/a",   labels: ["1", "2", "3", "4", "5"], required: true },
+    { prompt: "Drażliwy/a",      labels: ["1", "2", "3", "4", "5"], required: true },
+    { prompt: "Zaniepokojony/a", labels: ["1", "2", "3", "4", "5"], required: true },
+    { prompt: "Zlękniony/a",     labels: ["1", "2", "3", "4", "5"], required: true },
+    { prompt: "Nerwowy/a",       labels: ["1", "2", "3", "4", "5"], required: true }
+  ],
+  scale_width: 500,
+  button_label: "Dalej",
+  data: { phase: "panas" },
+  on_start: () => window.scrollTo(0, 0),
+  post_trial_gap: 500
+});
+timeline.push(clear_screen);
+
+/* FAS */
+timeline.push({
+  type: jsPsychSurveyLikert,
+  preamble: `<h2 style="text-align:center;">Kwestionariusz zmęczenia (FAS)</h2>
+    <p style="text-align:center;">Oceń, jak często doświadczasz poniższe stany.</p>`,
+  questions: [
+    "Cierpię z powodu zmęczenia.",
+    "Męczę się bardzo szybko.",
+    "Jestem mało aktywny/a.",
+    "Mam dosyć energii.",
+    "Fizycznie czuję się wyczerpany/a.",
+    "Mam problem z rozpoczęciem czynności.",
+    "Mam problem z jasnym myśleniem.",
+    "Brakuje mi chęci do działania.",
+    "Psychicznie czuję się wyczerpany/a.",
+    "W trakcie czynności koncentruję się dobrze."
+  ].map(q => ({
+    prompt: q,
+    labels: ["Nigdy", "Czasami", "Regularnie", "Często", "Zawsze"],
+    required: true
+  })),
+  scale_width: 500,
+  button_label: "Dalej",
+  data: { phase: "zmeczenie_FAS" },
+  on_start: () => window.scrollTo(0, 0),
+  post_trial_gap: 500
+});
+timeline.push(clear_screen);
+
+/* Zadanie próbne – instrukcja */
+timeline.push({
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `
+    <div style="max-width: 700px; margin: 0 auto; text-align:left;">
+      <h2 style="text-align:center;">Zadanie próbne</h2>
+      <p>
+        W tym zadaniu przetestujesz sposób, w jaki będzie wyglądało właściwe badanie.
+        Najpierw zobaczysz <strong>5 emotikonów</strong>, które będą pojawiać się
+        <strong>jeden po drugim</strong>, po jednej sekundzie każdy.
+        Spróbuj zapamiętać ich <strong>kolejność</strong>.
+      </p>
+      <p>
+        Następnie pojawi się <strong>siatka z 10 emotikonami</strong>
+        (5 wcześniej pokazanych + 5 nowych). Twoim zadaniem będzie:
+      </p>
+      <ol style="padding-left:20px;">
+        <li>Rozpoznać, które widziałeś/aś wcześniej</li>
+        <li>Ułożyć je we <strong>właściwej kolejności</strong>, przeciągając je w odpowiednie pola</li>
+      </ol>
+      <p>Liczy się zarówno poprawność, jak i czas.</p>
+    </div>
+  `,
+  choices: ["Rozpocznij zadanie próbne"],
+  data: { phase: "instrukcja_probna" },
+  on_start: () => document.body.classList.add("lock-scroll"),
+  on_finish: () => document.body.classList.remove("lock-scroll")
+});
+timeline.push(clear_screen);
+
+/* Prezentacja emoji (próba) */
+timeline.push({
+  timeline: [
+    {
+      type: jsPsychHtmlKeyboardResponse,
+      stimulus: jsPsych.timelineVariable('stimulus'),
+      choices: "NO_KEYS",
+      trial_duration: 1000
+    },
+    {
+      type: jsPsychHtmlKeyboardResponse,
+      stimulus: "",
+      choices: "NO_KEYS",
+      trial_duration: 300
+    }
+  ],
+timeline_variables: ["🐶", "🐼", "🐷", "🙈", "🐱"].map(e => {
+  return {
+    stimulus: `
+      <div style="
+        font-size:80px;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        height:70vh;
+        width:100%;
+      ">
+        ${e}
+      </div>`
+  };
+}),
+
+  data: { phase: "probny_test_emoji" }
+});
+
+/* PROBNY – sekwencja i grid */
+const PROBNY_SEQ  = ["🐶","🐼","🐷","🙈","🐱"];
+const PROBNY_GRID = ["🙈","🐷","🐻","🦊","🐱","🐸","🐶","🐵","🦁","🐼"];
+
+/* Zadanie drag&drop po teście próbnym – wyniki_probny */
+timeline.push({
+  type: jsPsychHtmlButtonResponse,
+  stimulus: () => {
+    let html = `
+      <div style="text-align:center; margin-bottom: 20px;">
+        <p style="margin-bottom:10px;">Ułóż emotki we właściwej kolejności (tak jak przed chwilą):</p>
+        <button id="show-grid" type="button">Pokaż siatkę emotek</button>
+      </div>
+      <div id="grid" style="display:none;">`;
+
+    PROBNY_GRID.forEach(e => {
+      html += `<div class="emoji-btn" draggable="true">${e}</div>`;
+    });
+
+    html += `</div><div id="slots" style="display:none;">`;
+
+    for (let i = 0; i < 5; i++) {
+      html += `
+        <div class="slot-wrapper">
+          <span class="slot-number">${i + 1}</span>
+          <div class="drop-slot"></div>
+        </div>`;
+    }
+
+    html += `
+      </div>
+      <!-- TYLKO display:none, resztę robi CSS #finish (display:block; margin:auto) -->
+      <button id="finish" type="button" style="display:none;">Zakończ</button>
+      <div id="result"></div>
+    `;
+
+    return html;
+  },
+  choices: [],
+  data: { phase: "zadanie_probne" },
+  on_load: () => {
+    document.body.classList.remove("lock-scroll");
+    document.body.style.overflow = "auto";
+
+    let drag;
+    let startTime = null;
+    let finished = false;
+    let nextClicked = false;
+
+    const finishBtn   = document.getElementById("finish");
+    const showGridBtn = document.getElementById("show-grid");
+    const resultDiv   = document.getElementById("result");
+
+    showGridBtn.addEventListener("click", () => {
+      document.getElementById("grid").style.display  = "grid";
+      document.getElementById("slots").style.display = "flex";
+      finishBtn.style.display = "block";      // 👈 blok + centracja przez CSS #finish
+      showGridBtn.style.display = "none";
+
+      startTime = performance.now();
+    });
+
+    document.addEventListener('dragstart', e => {
+      if (e.target.classList.contains('emoji-btn')) {
+        drag = e.target.textContent;
+      }
+    });
+
+    document.querySelectorAll('.drop-slot').forEach(slot => {
+      slot.addEventListener('dragover', e => e.preventDefault());
+      slot.addEventListener('drop', e => {
+        e.preventDefault();
+        slot.textContent = drag;
+      });
+    });
+
+    finishBtn.addEventListener("click", () => {
+      if (finished) return;
+      finished = true;
+
+      const rt = startTime ? ((performance.now() - startTime) / 1000).toFixed(2) : "0";
+      const answers = [];
+      let correct = 0;
+
+      document.querySelectorAll(".drop-slot").forEach((slot, i) => {
+        answers.push(slot.textContent);
+        if (slot.textContent === PROBNY_SEQ[i]) correct++;
+      });
+
+      summaryScores.probny.poprawne = correct;
+      summaryScores.probny.czas_s   = parseFloat(rt);
+
+      finishBtn.style.display = "none";
+
+      resultDiv.innerHTML = `
+        <p>Poprawnych miejsc: <strong>${correct}/5</strong><br>
+        Czas: <strong>${rt} s</strong></p>
+        <button id="next" type="button">Dalej</button>
+      `;
+
+      const nextBtn = document.getElementById("next");
+      nextBtn.onclick = () => {
+        if (nextClicked) return;
+        nextClicked = true;
+
+        document.body.style.overflow = "";
+        jsPsych.finishTrial({
+          phase: "wyniki_probny",
+          odpowiedzi: answers,
+          poprawne: correct,
+          czas_s: parseFloat(rt)
+        });
+      };
+    });
+  }
+});
+
+
+/* Po teście próbnym – wyczyszczenie ekranu */
+timeline.push(clear_screen);
+
+/* Przejście do badania właściwego */
+timeline.push({
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `
+    <div style="text-align:center;">
+      <h2>Teraz rozpocznie się badanie właściwe</h2>
+      <p>Weź oddech i przygotuj się 🙂</p>
+      <p>Pojawi się teraz pytanie o Twój aktualny nastrój.</p>
+    </div>`,
+  choices: ["Rozpocznij badanie"],
+  on_start: () => {
+    document.body.classList.add("lock-scroll");
+    window.scrollTo(0, 0);
+  },
+  on_finish: () => {
+    document.body.classList.remove("lock-scroll");
+    window.scrollTo(0, 0);
+  },
+  data: { phase: "przejscie_do_glownego" },
+  post_trial_gap: 500
+});
+
+const mood_question = {
+  type: jsPsychSurveyLikert,
+  preamble: `<h2 style="text-align:center;">Ocena nastroju</h2><p style="text-align:center;">Jak aktualnie oceniasz swój nastrój?</p>`,
+  questions: [
+    {
+      prompt: "Nastrój",
+      labels: ["1 – bardzo zły", "2", "3", "4", "5 – bardzo dobry"],
+      required: true
+    }
+  ],
+  button_label: "Dalej"
+};
+
+/* Nastrój przed pierwszą rundą */
+timeline.push({
+  ...mood_question,
+  preamble: `<h2 style="text-align:center;">Jak się aktualnie czujesz?</h2><p style="text-align:center;">Odpowiedz zanim rozpoczniesz pierwszą rundę badania.</p>`,
+  data: { phase: "nastroj_przed_pozytywne" },
+  on_start: () => document.body.classList.add("lock-scroll"),
+  on_finish: () => document.body.classList.remove("lock-scroll")
+});
+timeline.push(clear_screen);
+
+/* Definicje trzech testów (pozytywne, neutralne, negatywne) */
+const tests = [
+  { type: "pozytywne", msg: "pozytywnymi", seq: ["😁","😊","😂","🤪","😆"], grid: ["🤪","😋","😂","🥰","😆","🤗","😊","😁","🙂","😃"] },
+  { type: "neutralne", msg: "neutralnymi", seq: ["😐","🤔","😶","🙄","😑"], grid: ["🧐","😑","😶","🤨","😴","😐","😬","😕","🙄","🤔"] },
+  { type: "negatywne", msg: "negatywnymi", seq: ["😢","😠","😭","😩","😡"], grid: ["😠","😤","😞","😡","😖","😩","😭","😣","😢","😔"] }
+];
+
+tests.forEach(test => {
+
+  /* Instrukcja dla konkretnego testu */
+  timeline.push({
+    type: jsPsychHtmlButtonResponse,
+    stimulus: `<h2>Teraz rozpoczniesz test z emotkami ${test.msg}.</h2>
+      <p>Najpierw zobaczysz sekwencję 5 emoji, a później z siatki 10 emoji wybierzesz 5, które pojawiły się wcześniej  — postaraj się jak najlepiej zapamiętać ich kolejność.</p>`,
+    choices: ["Zaczynam"],
+    data: { phase: `instrukcja_${test.type}` }
+  });
+  timeline.push(clear_screen);
+
+  /* Prezentacja emoji – emoji wyśrodkowane */
+  timeline.push({
+    timeline: [
+      {
+        type: jsPsychHtmlKeyboardResponse,
+        stimulus: jsPsych.timelineVariable('e'),
+        choices: "NO_KEYS",
+        trial_duration: 1000,
+        on_start: () => document.body.classList.add("lock-scroll"),
+        on_finish: () => document.body.classList.remove("lock-scroll")
+      },
+      {
+        type: jsPsychHtmlKeyboardResponse,
+        stimulus: "",
+        choices: "NO_KEYS",
+        trial_duration: 300,
+        on_start: () => document.body.classList.add("lock-scroll"),
+        on_finish: () => document.body.classList.remove("lock-scroll")
+      }
+    ],
+    timeline_variables: test.seq.map(e => ({
+  e: `
+    <div style="
+      font-size:80px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:70vh;
+      width:100%;
+    ">
+      ${e}
+    </div>`
+})),
+
+    data: { phase: `prezentacja_${test.type}` }
+  });
+
+  /* Drag&Drop – runda właściwa */
+  timeline.push({
+    type: jsPsychHtmlButtonResponse,
+    stimulus: () => {
+      let html = `
+        <div style="text-align:center; margin-bottom:20px;">
+          <p style="margin-bottom:10px;">Ułóż emotki we właściwej kolejności:</p>
+          <button id="show-grid" type="button">Pokaż siatkę emotek</button>
+        </div>
+        <div id="grid" style="display:none;">`;
+      test.grid.forEach(e => html += `<div class="emoji-btn" draggable="true">${e}</div>`);
+      html += `</div><div id="slots" style="display:none;">`;
+      for (let i = 0; i < 5; i++) {
+        html += `<div class="slot-wrapper">
+                   <span class="slot-number">${i + 1}</span>
+                   <div class="drop-slot"></div>
+                 </div>`;
+      }
+      html += `</div><button id="finish" type="button">Zakończ</button><div id="result"></div>`;
+      return html;
+    },
+    choices: [],
+    data: { phase: `zadanie_${test.type}` },
+    on_load: () => {
+      let drag;
+      let startTime = null;
+      let finished = false;
+
+      const finishBtn = document.getElementById("finish");
+      const showGridBtn = document.getElementById("show-grid");
+      const resultDiv = document.getElementById("result");
+
+      finishBtn.style.display = "none";
+
+      document.querySelectorAll('.emoji-btn').forEach(btn =>
+        btn.addEventListener('dragstart', e => drag = e.target.textContent)
+      );
+
+      document.querySelectorAll('.drop-slot').forEach(slot => {
+        slot.addEventListener('dragover', e => e.preventDefault());
+        slot.addEventListener('drop', e => slot.textContent = drag);
+      });
+
+      showGridBtn.addEventListener("click", () => {
+        document.getElementById("grid").style.display = "grid";
+        document.getElementById("slots").style.display = "flex";
+        finishBtn.style.display = "block";         // blok + #finish -> centrowanie
+        showGridBtn.style.display = "none";
+
+        startTime = performance.now();
+      });
+
+      finishBtn.addEventListener("click", () => {
+        if (finished) return;
+        finished = true;
+
+        const rt = startTime ? ((performance.now() - startTime) / 1000).toFixed(2) : "0";
+        const answers = [];
+        let correct = 0;
+
+        document.querySelectorAll(".drop-slot").forEach((slot, i) => {
+          answers.push(slot.textContent);
+          if (slot.textContent === test.seq[i]) correct++;
+        });
+
+        summaryScores[test.type].poprawne = correct;
+        summaryScores[test.type].czas_s   = parseFloat(rt);
+
+        resultDiv.innerHTML = `
+          <p>Poprawnych miejsc: <strong>${correct}/5</strong><br>
+          Czas: <strong>${rt} s</strong></p>
+          <button id="next" type="button">Dalej</button>
+        `;
+
+        const nextBtn = document.getElementById("next");
+        nextBtn.onclick = () => {
+          jsPsych.finishTrial({
+            phase: `wyniki_${test.type}`,
+            odpowiedzi: answers,
+            poprawne: correct,
+            czas_s: parseFloat(rt)
+          });
+        };
+      });
+    }
+  });
+
+
+  /* Pytanie o nastrój po każdej rundzie */
+  timeline.push({
+    ...mood_question,
+    preamble: `<h2 style="text-align:center;">Jak się czujesz po wykonaniu testu z emotkami ${test.msg}?</h2>`,
+    data: { phase: `nastroj_po_${test.type}` },
+    on_start: () => document.body.classList.add("lock-scroll"),
+    on_finish: () => document.body.classList.remove("lock-scroll")
+  });
+  timeline.push(clear_screen);
+});
+
+/* Podsumowanie */
+timeline.push({
+  type: jsPsychHtmlKeyboardResponse,
+  choices: "NO_KEYS",
+  data: { phase: "podsumowanie" },
+  stimulus: function () {
+
+    const probny  = summaryScores.probny;
+    const poz     = summaryScores.pozytywne;
+    const neut    = summaryScores.neutralne;
+    const neg     = summaryScores.negatywne;
+
+    return `
+      <div style="max-width: 700px; margin: 0 auto; text-align: left; font-size: 20px; line-height: 1.5;">
+        <h2 style="text-align:center;">Podsumowanie wyników</h2>
+
+        <p>🧪 <strong>Zadanie próbne:</strong><br>
+           Poprawne odpowiedzi: <strong>${probny.poprawne} / 5</strong><br>
+           Czas: <strong>${probny.czas_s.toFixed(2)} s</strong>
+        </p>
+
+        <p>😊 <strong>Emoji pozytywne:</strong><br>
+           Poprawne odpowiedzi: <strong>${poz.poprawne} / 5</strong><br>
+           Czas: <strong>${poz.czas_s.toFixed(2)} s</strong>
+        </p>
+
+        <p>😐 <strong>Emoji neutralne:</strong><br>
+           Poprawne odpowiedzi: <strong>${neut.poprawne} / 5</strong><br>
+           Czas: <strong>${neut.czas_s.toFixed(2)} s</strong>
+        </p>
+
+        <p>😢 <strong>Emoji negatywne:</strong><br>
+           Poprawne odpowiedzi: <strong>${neg.poprawne} / 5</strong><br>
+           Czas: <strong>${neg.czas_s.toFixed(2)} s</strong>
+        </p>
+
+        <hr style="margin: 20px 0;">
+
+        <p style="font-size: 18px;">
+          <strong>Łącznie (główne rundy):</strong><br>
+          Poprawne odpowiedzi: <strong>${poz.poprawne + neut.poprawne + neg.poprawne} / 15</strong><br>
+          Łączny czas: <strong>${(poz.czas_s + neut.czas_s + neg.czas_s).toFixed(2)} s</strong>
+        </p>
+
+        <hr style="margin: 30px 0;">
+
+        <p style="text-align:center; font-size: 22px;">
+          <strong>Dziękuje za udział w badaniu! 💛</strong><br><br>
+          Twoje odpowiedzi zostały zapisane.
+        </p>
+      </div>
+    `;
+  },
+  on_load: () => {
+    setTimeout(() => {
+      jsPsych.finishTrial();
+    }, 100);
+  }
+});
+
+jsPsych.run(timeline);
+</script>
+</body>
+</html>
